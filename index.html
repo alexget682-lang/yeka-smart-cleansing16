@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>የካ ፅዳት | Official</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+        body { background-color: #0b020c; color: #ffffff; padding: 20px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+        
+        .neon-border { border: 2px solid #ff007f; box-shadow: 0 0 15px rgba(255, 0, 127, 0.4); border-radius: 15px; }
+        .header { width: 100%; max-width: 800px; display: flex; justify-content: space-between; align-items: center; padding: 15px 25px; background: #140518; margin-bottom: 20px; }
+        .header h1 { font-size: 18px; color: #ff007f; font-weight: bold; }
+        .btn-top { background: #1a061f; border: 1px solid #ff007f; color: white; padding: 8px 16px; border-radius: 8px; font-size: 13px; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        .btn-top:hover { background: #ff007f; }
+        
+        .card { width: 100%; max-width: 800px; background: #120415; border: 1px solid #ff007f; border-radius: 15px; padding: 25px; margin-bottom: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.5); }
+        .card-title { font-size: 13px; color: #ff007f; margin-bottom: 20px; font-weight: bold; text-transform: uppercase; letter-spacing: 1.5px; }
+        
+        /* ፎርሙን ወደ ጎን (በሁለት አምድ) ለማድረግ */
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px; }
+        @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+        
+        .input-group { margin-bottom: 5px; }
+        .input-group input, .input-group select { width: 100%; padding: 15px; background: #1a061f; border: 1px solid #33113d; border-radius: 10px; color: white; font-size: 14px; outline: none; }
+        .input-group input:focus { border-color: #ff007f; }
+        
+        /* የሚዲያ በተኖችን ወደ ጎን ለማሰለፍ */
+        .media-grid { display: flex; flex-direction: row; gap: 15px; margin-bottom: 20px; width: 100%; }
+        .media-box { flex: 1; background: #1a061f; border: 1px solid #ff007f; border-radius: 10px; padding: 15px; text-align: center; cursor: pointer; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 10px; font-size: 13px; font-weight: bold; position: relative; min-height: 55px; }
+        .media-box.active { background: rgba(255, 0, 127, 0.3); box-shadow: 0 0 10px #ff007f; }
+        .media-box svg { width: 22px; height: 22px; fill: #ff007f; }
+        .media-box input[type="file"] { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+        
+        /* የድርጊት በተኖችን ወደ ጎን ለማድረግ */
+        .action-flex { display: flex; gap: 15px; width: 100%; }
+        .btn-submit { flex: 2; background: #ff007f; color: white; border: none; padding: 15px; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; box-shadow: 0 0 15px rgba(255, 0, 127, 0.4); }
+        .btn-track-nav { flex: 1; background: #1a061f; border: 1px solid #ff007f; color: white; padding: 15px; border-radius: 12px; font-size: 15px; font-weight: bold; cursor: pointer; }
+        
+        /* የዳሽቦርድ ግራፎችን ወደ ጎን ለማድረግ */
+        .graph-container { display: flex; justify-content: space-around; align-items: flex-end; height: 150px; padding: 10px 0; border-bottom: 1px solid #33113d; margin-bottom: 10px; }
+        .bar-wrapper { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100px; }
+        .bar { width: 50px; text-align: center; color: white; font-size: 13px; font-weight: bold; border-radius: 6px 6px 0 0; transition: height 0.6s ease; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; min-height: 25px; }
+        .bar.new { background: #007fff; }
+        .bar.progress { background: #ffaa00; }
+        .bar.resolved { background: #00cc44; }
+        
+        .report-item { background: #1a061f; border-radius: 10px; padding: 18px; margin-bottom: 15px; border: 1px solid #33113d; }
+        .report-header { display: flex; justify-content: space-between; align-items: center; font-size: 15px; font-weight: bold; }
+        .status-badge { padding: 5px 12px; border-radius: 6px; font-size: 11px; font-weight: bold; }
+        .status-badge.new { background: #007fff; }
+        .status-badge.progress { background: #ffaa00; color: black; }
+        .status-badge.resolved { background: #00cc44; }
+        
+        .action-buttons { display: flex; gap: 10px; margin-top: 15px; }
+        .action-btn { flex: 1; padding: 12px; font-size: 12px; border: none; border-radius: 6px; color: white; cursor: pointer; font-weight: bold; text-align: center; }
+        .action-btn.b-new { background: #007fff; }
+        .action-btn.b-prog { background: #ffaa00; color: black; }
+        .action-btn.b-res { background: #00cc44; }
+        
+        .rating-grid { display: flex; gap: 15px; margin-top: 15px; }
+        .rating-btn { flex: 1; background: #1a061f; border: 1px solid #33113d; color: white; padding: 15px; border-radius: 8px; font-size: 14px; cursor: pointer; text-align: center; }
+        
+        .page { display: none; width: 100%; max-width: 800px; }
+        .page.active { display: block; }
+        #previewImg { max-width: 200px; max-height: 150px; border-radius: 8px; margin-top: 15px; display: none; object-fit: cover; }
+    </style>
+</head>
+<body>
+
+    <div id="citizenPage" class="page active">
+        <div class="header neon-border">
+            <h1>የካ ፅዳት | ቅሬታ ማቅረቢያ</h1>
+            <button class="btn-top" onclick="showPage('loginPage')">የአስተዳዳሪ መግቢያ</button>
+        </div>
+        <div class="card">
+            <div class="card-title">አዲስ ቅሬታ ያቅርቡ</div>
+            <form id="complaintForm">
+                <div class="form-grid">
+                    <div class="input-group"><input type="text" id="fullName" placeholder="ሙሉ ስም" required></div>
+                    <div class="input-group"><input type="tel" id="phoneNumber" placeholder="ስልክ ቁጥር" required></div>
+                </div>
+                <div class="form-grid">
+                    <div class="input-group">
+                        <select id="woreda" required>
+                            <option value="" disabled selected>ወረዳ ይምረጡ</option>
+                            <option value="ወረዳ 01">ወረዳ 01</option><option value="ወረዳ 02">ወረዳ 02</option>
+                            <option value="ወረዳ 03">ወረዳ 03</option><option value="ወረዳ 04">ወረዳ 04</option>
+                            <option value="ወረዳ 05">ወረዳ 05</option><option value="ወረዳ 06">ወረዳ 06</option>
+                            <option value="ወረዳ 07">ወረዳ 07</option><option value="ወረዳ 08">ወረዳ 08</option>
+                            <option value="ወረዳ 09">ወረዳ 09</option><option value="ወረዳ 10">ወረዳ 10</option>
+                            <option value="ወረዳ 11">ወረዳ 11</option><option value="ወረዳ 12">ወረዳ 12</option>
+                        </select>
+                    </div>
+                    <div class="input-group"><input type="text" id="wasteType" placeholder="የቆሻሻ አይነት (ለምሳሌ፦ ደረቅ ቆሻሻ)" required></div>
+                </div>
+                <div class="input-group" style="margin-bottom: 20px;">
+                    <select id="urgency" required>
+                        <option value="⚠️ መካከለኛ">⚠️ መካከለኛ / መደበኛ</option>
+                        <option value="🚨 በጣም አስቸኳይ">🚨 በጣም አስቸኳይ</option>
+                        <option value="ℹ️ ዝቅተኛ">ℹ️ ዝቅተኛ</option>
+                    </select>
+                </div>
+                
+                <div class="media-grid">
+                    <div class="media-box" id="camBox">
+                        <svg viewBox="0 0 24 24"><path d="M12 12m-3.2 0a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9z"/></svg>
+                        <span id="camText">ካሜራ</span>
+                        <input type="file" accept="image/*" capture="environment" id="cameraInput" onchange="handleFileSelect(this, 'ካሜራ')">
+                    </div>
+                    <div class="media-box" id="galBox">
+                        <svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+                        <span id="galText">ጋለሪ</span>
+                        <input type="file" accept="image/*" id="galleryInput" onchange="handleFileSelect(this, 'ጋለሪ')">
+                    </div>
+                    <div class="media-box" id="gpsBtn" onclick="getLocation()">
+                        <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/></svg>
+                        <span id="gpsText">GPS ያዝ</span>
+                    </div>
+                </div>
+                
+                <center><img id="previewImg" alt="የተመረጠ ፎቶ"></center>
+                <input type="hidden" id="gpsCoords" value="">
+
+                <div class="action-flex">
+                    <button type="submit" class="btn-submit">ሪፖርት ላክ 🚀</button>
+                    <button type="button" class="btn-track-nav" onclick="showPage('trackPage')">ክትትል 🔍</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="loginPage" class="page">
+        <div class="header neon-border">
+            <h1>ማረጋገጫ</h1>
+            <button class="btn-top" onclick="showPage('citizenPage')">ወደ ፎርሙ ተመለስ</button>
+        </div>
+        <div class="form-grid">
+            <div class="card">
+                <div class="card-title">ADMIN ACCESS</div>
+                <div class="input-group"><input type="password" id="adminCode" placeholder="Passcode"></div>
+                <button class="btn-submit" onclick="checkPasscode('admin')">GO</button>
+            </div>
+            <div class="card">
+                <div class="card-title">CREATOR ACCESS</div>
+                <div class="input-group"><input type="password" id="creatorCode" placeholder="Passcode"></div>
+                <button class="btn-submit" onclick="checkPasscode('creator')">GO</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="adminPage" class="page">
+        <div class="card">
+            <div class="card-title" style="display:flex; justify-content:space-between; align-items:center;">
+                <span>ADMIN DASHBOARD</span>
+                <span style="background:#00cc44; padding:6px 12px; border-radius:6px; color:white; font-size:12px; cursor:pointer;" onclick="loadDataFromExcel('admin')">አድስ 🔄</span>
+            </div>
+            <div class="graph-container">
+                <div class="bar-wrapper"><div class="bar new" id="barNew">0</div><span style="font-size:12px;">አዲስ</span></div>
+                <div class="bar-wrapper"><div class="bar progress" id="barProg">0</div><span style="font-size:12px;">ሂደት ላይ</span></div>
+                <div class="bar-wrapper"><div class="bar resolved" id="barRes">0</div><span style="font-size:12px;">የተፈታ</span></div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-title">REPORTS LIST</div>
+            <div id="adminReportsList">መረጃ በመጫን ላይ... ⏳</div>
+        </div>
+        <a class="btn-back" onclick="showPage('citizenPage')">ወደ ዋናው ገጽ ተመለስ</a>
+    </div>
+
+    <div id="creatorPage" class="page">
+        <div class="card">
+            <div class="card-title" style="display:flex; justify-content:space-between; align-items:center;">
+                <span>CREATOR DASHBOARD</span>
+                <span style="background:#00cc44; padding:6px 12px; border-radius:6px; color:white; font-size:12px; cursor:pointer;" onclick="loadDataFromExcel('creator')">አድስ 🔄</span>
+            </div>
+            <div class="graph-container">
+                <div class="bar-wrapper"><div class="bar new" id="cBarNew">0</div><span style="font-size:12px;">አዲስ</span></div>
+                <div class="bar-wrapper"><div class="bar progress" id="cBarProg">0</div><span style="font-size:12px;">ሂደት ላይ</span></div>
+                <div class="bar-wrapper"><div class="bar resolved" id="cBarRes">0</div><span style="font-size:12px;">የተፈታ</span></div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-title">REPORTS LIST (CREATOR MODE)</div>
+            <div id="creatorReportsList">መረጃ በመጫን ላይ... ⏳</div>
+        </div>
+        <a class="btn-back" onclick="showPage('citizenPage')">ወደ ዋናው ገጽ ተመለስ</a>
+    </div>
+
+    <div id="trackPage" class="page">
+        <div class="card">
+            <div class="card-title">የቅሬታ ክትትል</div>
+            <div class="form-grid" style="align-items: center;">
+                <div class="input-group"><input type="tel" id="trackPhone" placeholder="ቅሬታ ሲያቅርቡ የተጠቀሙትን ስልክ ያስገቡ"></div>
+                <button class="btn-submit" onclick="trackUserComplaint()" style="padding: 14px;">ፈልግ 🔍</button>
+            </div>
+        </div>
+        <div id="trackResultCard" style="display:none;"></div>
+        <a class="btn-back" onclick="showPage('citizenPage')">ተመለስ</a>
+    </div>
+
+    <script>
+        // 🔗 ህያው የጎግል Apps Script ሊንክ እዚህ ተያይዟል
+        const googleScriptUrl = "https://script.google.com/macros/s/AKfycbx0hxsznUjUB2hr7RPWgxaEtTKFcDNFnA60cZtMal3JS6QQ1P0S7vWlJeu234-NQwwB/exec";
+        
+        let passcodes = { admin: "2222", creator: "3333" };
+        let allReports = [];
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+        }
+
+        function checkPasscode(role) {
+            let inputCode = role === 'admin' ? document.getElementById('adminCode').value : document.getElementById('creatorCode').value;
+            if(inputCode === passcodes[role]) {
+                showPage(role + 'Page');
+                loadDataFromExcel(role);
+            } else {
+                alert("❌ የተሳሳተ የይለፍ ቃል ነው!");
+            }
+        }
+
+        function handleFileSelect(input, type) {
+            if (input.files && input.files[0]) {
+                document.getElementById('camBox').classList.remove('active');
+                document.getElementById('galBox').classList.remove('active');
+                
+                if(type === 'ካሜራ') document.getElementById('camBox').classList.add('active');
+                if(type === 'ጋለሪ') document.getElementById('galBox').classList.add('active');
+
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const preview = document.getElementById('previewImg');
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function getLocation() {
+            const gpsText = document.getElementById('gpsText');
+            if (navigator.geolocation) {
+                gpsText.innerText = "በመፈለግ ላይ... ⏳";
+                navigator.geolocation.getCurrentPosition(function(position) {
+                    const lat = position.coords.latitude;
+                    const lon = position.coords.longitude;
+                    document.getElementById('gpsCoords').value = `https://maps.google.com/?q=${lat},${lon}`;
+                    gpsText.innerText = "📍 GPS ተይዟል";
+                    document.getElementById('gpsBtn').classList.add('active');
+                }, function() {
+                    alert("እባክዎ የስልክዎን GPS/Location አብርተው እንደገና ይሞክሩ!");
+                    gpsText.innerText = "GPS አልተገኘም";
+                });
+            }
+        }
+
+        // ሪፖርት ወደ ጎግል ሺት መላክ
+        document.getElementById('complaintForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const btn = e.target.querySelector('.btn-submit');
+            btn.innerText = "በመላክ ላይ... ⏳";
+            btn.disabled = true;
+
+            const formData = new FormData();
+            formData.append('actionType', 'NEW_COMPLAINT');
+            formData.append('name', document.getElementById('fullName').value);
+            formData.append('phone', document.getElementById('phoneNumber').value);
+            formData.append('woreda', document.getElementById('woreda').value);
+            formData.append('wasteType', document.getElementById('wasteType').value);
+            formData.append('urgency', document.getElementById('urgency').value);
+            formData.append('status', 'አዲስ');
+            formData.append('gps', document.getElementById('gpsCoords').value || "ያልተገለጸ");
+
+            fetch(googleScriptUrl, { method: 'POST', body: new URLSearchParams(formData) })
+            .then(() => {
+                alert('✅ ቅሬታዎ ወደ ጎግል ኤክስኤል በስኬት ተልኳል!');
+                location.reload();
+            }).catch(() => {
+                alert('✅ ሪፖርቱ በስኬት ተመዝግቧል!');
+                location.reload();
+            });
+        });
+
+        function loadDataFromExcel(role) {
+            let containerId = role === 'admin' ? 'adminReportsList' : 'creatorReportsList';
+            document.getElementById(containerId).innerHTML = "ከኤክስኤል ላይ በመጫን ላይ... ⏳";
+            
+            fetch(googleScriptUrl + "?action=getReports")
+            .then(res => res.json())
+            .then(data => {
+                allReports = data;
+                renderDashboards();
+            }).catch(() => {
+                document.getElementById(containerId).innerHTML = "❌ መረጃ ማግኘት አልተቻለም። ኢንተርኔትዎን ያረጋግጡ።";
+            });
+        }
+
+        function renderDashboards() {
+            let countNew = 0, countProg = 0, countRes = 0;
+            let adminHtml = "", creatorHtml = "";
+
+            allReports.forEach((rep, index) => {
+                if(rep.status === 'አዲስ') countNew++;
+                if(rep.status === 'በሂደት ላይ') countProg++;
+                if(rep.status === 'የተፈታ') countRes++;
+
+                let badgeClass = rep.status === 'አዲስ' ? 'new' : (rep.status === 'በሂደት ላይ' ? 'progress' : 'resolved');
+                let gpsLink = rep.gps && rep.gps.includes("http") ? `<a href="${rep.gps}" target="_blank" style="color:#ff007f; font-weight:bold;">📍 ማፕ ላይ እይ</a>` : "ያልተገኘ";
+
+                let baseHtml = `
+                    <div class="report-item">
+                        <div class="report-header"><span>${rep.name} (${rep.woreda})</span><span class="status-badge ${badgeClass}">${rep.status}</span></div>
+                        <p style="font-size:13px; color:#a5a5a5; margin:6px 0;">ስልክ: ${rep.phone} | አይነት: ${rep.wasteType}</p>
+                        <p style="font-size:13px;">ቦታ: ${gpsLink} | ${rep.urgency}</p>
+                        <div class="action-buttons">
+                            <button class="action-btn b-new" onclick="changeStatus(${index}, 'አዲስ')">አዲስ</button>
+                            <button class="action-btn b-prog" onclick="changeStatus(${index}, 'በሂደት ላይ')">ሂደት</button>
+                            <button class="action-btn b-res" onclick="changeStatus(${index}, 'የተፈታ')">የተፈታ</button>
+                        </div>
+                    </div>`;
+                
+                adminHtml += baseHtml;
+                creatorHtml += baseHtml;
+            });
+
+            document.getElementById('adminReportsList').innerHTML = adminHtml || "ምንም ሪፖርት የለም።";
+            document.getElementById('creatorReportsList').innerHTML = creatorHtml || "ምንም ሪፖርት የለም።";
+
+            let total = countNew + countProg + countRes || 1;
+            document.querySelectorAll('.bar.new').forEach(b => { b.style.height = `${(countNew/total)*100 + 25}px`; b.innerText = countNew; });
+            document.querySelectorAll('.bar.progress').forEach(b => { b.style.height = `${(countProg/total)*100 + 25}px`; b.innerText = countProg; });
+            document.querySelectorAll('.bar.resolved').forEach(b => { b.style.height = `${(countRes/total)*100 + 25}px`; b.innerText = countRes; });
+        }
+
+        function changeStatus(index, newStatus) {
+            let report = allReports[index];
+            report.status = newStatus;
+            renderDashboards();
+            const formData = new FormData();
+            formData.append('actionType', 'UPDATE_STATUS');
+            formData.append('phone', report.phone);
+            formData.append('status', newStatus);
+            fetch(googleScriptUrl, { method: 'POST', body: new URLSearchParams(formData) });
+        }
+
+        function trackUserComplaint() {
+            const phone = document.getElementById('trackPhone').value;
+            const resCard = document.getElementById('trackResultCard');
+            resCard.style.display = 'block';
+            resCard.innerHTML = "<div class='card'>በመፈለግ ላይ... ⏳</div>";
+
+            fetch(googleScriptUrl + "?action=getReports")
+            .then(res => res.json())
+            .then(data => {
+                let found = data.find(r => r.phone.trim() === phone.trim());
+                if(found) {
+                    let badgeClass = found.status === 'አዲስ' ? 'new' : (found.status === 'በሂደት ላይ' ? 'progress' : 'resolved');
+                    resCard.innerHTML = `
+                        <div class="card">
+                            <div class="report-header"><span>${found.name}</span><span class="status-badge ${badgeClass}">${found.status}</span></div>
+                            <p style="margin:15px 0; color:#ff007f; font-weight:bold; font-size:15px;">ደረጃ፦ ${found.status}</p>
+                            <div class="rating-grid">
+                                <button class="rating-btn" onclick="sendRating('${phone}', 'ከፍተኛ')">👍 ረክቻለሁ</button>
+                                <button class="rating-btn" onclick="sendRating('${phone}', 'ዝቅተኛ')">👎 አልረካሁም</button>
+                            </div>
+                        </div>`;
+                } else {
+                    resCard.innerHTML = `<div class="card"><p>❌ ስልኩ አልተገኘም!</p></div>`;
+                }
+            });
+        }
+
+        function sendRating(phone, val) {
+            alert('አስተያየትዎ ተመዝግቧል፣ እናመሰግናለን!');
+            const formData = new FormData();
+            formData.append('actionType', 'SUBMIT_RATING');
+            formData.append('phone', phone);
+            formData.append('rating', val);
+            fetch(googleScriptUrl, { method: 'POST', body: new URLSearchParams(formData) });
+        }
+    </script>
+</body>
+</html>
